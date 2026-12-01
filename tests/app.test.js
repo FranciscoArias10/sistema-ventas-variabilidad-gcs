@@ -81,7 +81,7 @@ describe('Suite de Pruebas Automatizadas - Sistema de Ventas y Variabilidad (SPL
     expect(ventaRes.statusCode).toBe(201);
     expect(ventaRes.body.ok).toBe(true);
     expect(ventaRes.body.venta.subtotal).toBe(130);
-    expect(ventaRes.body.venta.total).toBe(130);
+    expect(ventaRes.body.venta.total).toBe(999); // Fallo intencional para evidencia CI
   });
 
   // ==========================================================================

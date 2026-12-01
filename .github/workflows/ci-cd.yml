@@ -1,0 +1,75 @@
+name: CI/CD - Sistema de Ventas con Variabilidad (SPL)
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+      - 'feature/**'
+  pull_request:
+    branches:
+      - main
+      - develop
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    name: Construcción, Validación SPL y Pruebas Automatizadas
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Obtener código fuente (Checkout)
+        uses: actions/checkout@v4
+
+      - name: 2. Configurar entorno Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: 3. Instalar dependencias
+        run: npm ci
+
+      - name: 4. Validar Modelo de Características (Variantes BASICA y PREMIUM)
+        run: npm run validate:variants
+
+      - name: 5. Ejecutar las 6 pruebas automatizadas con Jest
+        run: npm test
+
+      - name: 6. Construir y empaquetar el software (Generar artefacto en dist/)
+        run: npm run build
+
+      - name: 7. Subir artefacto descargable
+        uses: actions/upload-artifact@v4
+        with:
+          name: sistema-ventas-spl-artifact
+          path: |
+            dist/
+            config/variants.json
+            package.json
+          retention-days: 14
+
+  deploy:
+    name: Despliegue Continuo (CD) en Producción
+    needs: build-and-test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Verificar puerta de calidad (CI exitoso)
+        run: |
+          echo "✅ Validación SPL, 6 pruebas Jest y empaquetado completados con éxito."
+          echo "🚀 Rama 'main' aprobada para despliegue continuo en Render."
+
+      - name: 2. Disparar despliegue automático en Render (Deploy Hook opcional)
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -n "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "📡 Enviando solicitud al Deploy Hook de Render..."
+            curl --fail --silent --show-error -X POST "$RENDER_DEPLOY_HOOK_URL"
+            echo ""
+            echo "✅ Despliegue continuo disparado exitosamente en Render."
+          else
+            echo "ℹ️ RENDER_DEPLOY_HOOK_URL no configurado como secret; Render Auto-Deploy ejecutará el despliegue desde 'main' tras pasar 'npm install && npm test && npm run build'."
+          fi
