@@ -1,0 +1,77 @@
+{
+  "productName": "Sistema Comercial de Ventas (SPL - Software Product Line)",
+  "featureModel": {
+    "mandatory": [
+      {
+        "key": "inicioSesion",
+        "name": "Inicio de sesión",
+        "description": "Autenticación de usuarios en el sistema"
+      },
+      {
+        "key": "productos",
+        "name": "Gestión de productos",
+        "description": "Catálogo y control de stock de productos"
+      },
+      {
+        "key": "ventas",
+        "name": "Registro de ventas",
+        "description": "Procesamiento de transacciones de venta"
+      },
+      {
+        "key": "clientes",
+        "name": "Gestión de clientes",
+        "description": "Directorio y registro de clientes"
+      }
+    ],
+    "optional": [
+      {
+        "key": "reportesEstadisticos",
+        "name": "Reportes estadísticos",
+        "description": "Métricas de ingresos, ticket promedio y productos más vendidos",
+        "requires": ["ventas"]
+      },
+      {
+        "key": "gestionDescuentos",
+        "name": "Gestión de descuentos",
+        "description": "Aplicación de cupones y descuentos promocionales en ventas",
+        "requires": ["ventas"]
+      },
+      {
+        "key": "exportacionReportes",
+        "name": "Exportación de reportes",
+        "description": "Descarga de reportes de ventas en formato CSV y JSON",
+        "requires": ["reportesEstadisticos"]
+      }
+    ]
+  },
+  "variants": {
+    "BASICA": {
+      "code": "BASICA",
+      "displayName": "Variante Básica",
+      "description": "Edición estándar con las funcionalidades esenciales de operación comercial.",
+      "features": {
+        "inicioSesion": true,
+        "productos": true,
+        "ventas": true,
+        "clientes": true,
+        "reportesEstadisticos": false,
+        "gestionDescuentos": false,
+        "exportacionReportes": false
+      }
+    },
+    "PREMIUM": {
+      "code": "PREMIUM",
+      "displayName": "Variante Premium",
+      "description": "Edición empresarial completa con analítica avanzada, descuentos y exportación.",
+      "features": {
+        "inicioSesion": true,
+        "productos": true,
+        "ventas": true,
+        "clientes": true,
+        "reportesEstadisticos": true,
+        "gestionDescuentos": true,
+        "exportacionReportes": true
+      }
+    }
+  }
+}
