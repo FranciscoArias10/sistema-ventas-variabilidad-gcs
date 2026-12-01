@@ -46,11 +46,12 @@ jobs:
           path: |
             dist/
             config/variants.json
+            vercel.json
             package.json
           retention-days: 14
 
   deploy:
-    name: Despliegue Continuo (CD) en Producción
+    name: Despliegue Continuo (CD) en Vercel
     needs: build-and-test
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
@@ -59,17 +60,17 @@ jobs:
       - name: 1. Verificar puerta de calidad (CI exitoso)
         run: |
           echo "✅ Validación SPL, 6 pruebas Jest y empaquetado completados con éxito."
-          echo "🚀 Rama 'main' aprobada para despliegue continuo en Render."
+          echo "🚀 Rama 'main' aprobada para despliegue continuo en Vercel."
 
-      - name: 2. Disparar despliegue automático en Render (Deploy Hook opcional)
+      - name: 2. Disparar despliegue automático en Vercel (Deploy Hook opcional)
         env:
-          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
         run: |
-          if [ -n "$RENDER_DEPLOY_HOOK_URL" ]; then
-            echo "📡 Enviando solicitud al Deploy Hook de Render..."
-            curl --fail --silent --show-error -X POST "$RENDER_DEPLOY_HOOK_URL"
+          if [ -n "$VERCEL_DEPLOY_HOOK_URL" ]; then
+            echo "📡 Enviando solicitud al Deploy Hook de Vercel..."
+            curl --fail --silent --show-error -X POST "$VERCEL_DEPLOY_HOOK_URL"
             echo ""
-            echo "✅ Despliegue continuo disparado exitosamente en Render."
+            echo "✅ Despliegue continuo disparado exitosamente en Vercel."
           else
-            echo "ℹ️ RENDER_DEPLOY_HOOK_URL no configurado como secret; Render Auto-Deploy ejecutará el despliegue desde 'main' tras pasar 'npm install && npm test && npm run build'."
+            echo "ℹ️ VERCEL_DEPLOY_HOOK_URL no configurado como secret; Vercel Git Auto-Deploy ejecutará el despliegue desde 'main' tras validar 'npm run validate:variants && npm test && npm run build'."
           fi
