@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Ventas - Gestión de la Variabilidad (UNEMI)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --premium: #f59e0b;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+      line-height: 1.5;
+    }
+    .container { max-width: 1180px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      gap: 16px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.5px;
+    }
+    .badge-basica { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid #3b82f6; }
+    .badge-premium { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #f59e0b; }
+    .variant-switcher {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-premium { background: var(--premium); color: #0f172a; }
+    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    button:hover { opacity: 0.92; transform: translateY(-1px); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card h3 {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 1.05rem;
+    }
+    .flag-on { color: var(--success); font-size: 0.8rem; font-weight: 700; }
+    .flag-off { color: var(--danger); font-size: 0.8rem; font-weight: 700; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    .locked-box {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px dashed var(--danger);
+      border-radius: 8px;
+      padding: 14px;
+      color: #fca5a5;
+      font-size: 0.88rem;
+      margin-top: 8px;
+    }
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .form-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    select, input {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+    pre {
+      background: #0b1120;
+      padding: 12px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.8rem;
+      color: #93c5fd;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div style="font-size: 0.82rem; color: var(--muted); text-transform: uppercase;">UNEMI • Gestión de la Configuración de Software</div>
+        <h1 style="font-size: 1.45rem; margin: 4px 0;" id="productTitle">Sistema Comercial de Ventas</h1>
+        <p style="color: var(--muted); font-size: 0.9rem;" id="variantDesc">Cargando configuración de variabilidad...</p>
+      </div>
+      <div class="variant-switcher">
+        <span id="activeBadge" class="badge badge-basica">VARIANTE BÁSICA</span>
+        <button class="btn-primary" onclick="switchVariant('BASICA')">Ver Variante Básica</button>
+        <button class="btn-premium" onclick="switchVariant('PREMIUM')">Ver Variante Premium</button>
+      </div>
+    </header>
+
+    <!-- Tabla de Feature Flags activos -->
+    <div class="card" style="margin-bottom: 20px;">
+      <h3>
+        <span>⚙️ Matriz de Variabilidad Activa (Feature Flags - Misma Base de Código)</span>
+        <span style="font-size: 0.82rem; color: var(--muted);">Archivo: config/variants.json</span>
+      </h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Característica</th>
+            <th>Tipo en el Modelo</th>
+            <th>Clave (Feature Flag)</th>
+            <th>Estado en Variante Actual</th>
+          </tr>
+        </thead>
+        <tbody id="featureTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="grid">
+      <!-- Módulo Obligatorio: Productos y Clientes -->
+      <div class="card">
+        <h3>
+          <span>📦 Catálogo de Productos y Clientes</span>
+          <span class="flag-on">● OBLIGATORIA (Activa)</span>
+        </h3>
+        <div id="productosContainer"></div>
+      </div>
+
+      <!-- Módulo Obligatorio: Registro de Ventas -->
+      <div class="card">
+        <h3>
+          <span>🛒 Registrar Nueva Venta</span>
+          <span class="flag-on">● OBLIGATORIA (Activa)</span>
+        </h3>
+        <div class="form-row">
+          <select id="clienteSelect"></select>
+          <select id="productoSelect"></select>
+          <input type="number" id="cantidadInput" value="1" min="1" placeholder="Cantidad" />
+          <input type="text" id="cuponInput" placeholder="Cupón de descuento (Ej: PROMO10 - Solo Premium)" />
+          <button class="btn-primary" onclick="registrarVenta()">Procesar Venta</button>
+        </div>
+        <div id="ventaResult" style="margin-top: 10px; font-size: 0.88rem;"></div>
+      </div>
+    </div>
+
+    <!-- Módulos Opcionales controlados por Variabilidad -->
+    <div class="grid">
+      <!-- Opcional 1: Reportes Estadísticos -->
+      <div class="card">
+        <h3>
+          <span>📊 Reportes Estadísticos</span>
+          <span id="flagReportes" class="flag-off">● OPCIONAL</span>
+        </h3>
+        <div id="reportesContainer"></div>
+      </div>
+
+      <!-- Opcional 2: Gestión de Descuentos -->
+      <div class="card">
+        <h3>
+          <span>🏷️ Gestión de Descuentos</span>
+          <span id="flagDescuentos" class="flag-off">● OPCIONAL</span>
+        </h3>
+        <div id="descuentosContainer"></div>
+      </div>
+
+      <!-- Opcional 3: Exportación de Reportes -->
+      <div class="card">
+        <h3>
+          <span>📥 Exportación de Reportes</span>
+          <span id="flagExportar" class="flag-off">● OPCIONAL</span>
+        </h3>
+        <div id="exportarContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentVariant = null;
+
+    async function apiFetch(url, options = {}) {
+      const sep = url.includes('?') ? '&' : '?';
+      const fullUrl = currentVariant ? `${url}${sep}variant=${currentVariant}` : url;
+      return fetch(fullUrl, options);
+    }
+
+    async function switchVariant(variant) {
+      currentVariant = variant;
+      await loadDashboard();
+    }
+
+    async function loadDashboard() {
+      const configRes = await apiFetch('/api/config');
+      const config = await configRes.json();
+      currentVariant = config.variant;
+
+      document.getElementById('productTitle').textContent = config.productName;
+      document.getElementById('variantDesc').textContent = config.description;
+
+      const badge = document.getElementById('activeBadge');
+      badge.textContent = config.displayName.toUpperCase();
+      badge.className = 'badge ' + (config.variant === 'PREMIUM' ? 'badge-premium' : 'badge-basica');
+
+      // Renderizar tabla de features
+      const allFeatures = [
+        ...config.featureModel.mandatory.map(f => ({ ...f, tipo: 'Obligatoria' })),
+        ...config.featureModel.optional.map(f => ({ ...f, tipo: 'Opcional' }))
+      ];
+      const tbody = document.getElementById('featureTableBody');
+      tbody.innerHTML = allFeatures.map(f => {
+        const enabled = config.features[f.key];
+        return `
+          <tr>
+            <td><strong>${f.name}</strong><br><span style="color:var(--muted);font-size:0.8rem">${f.description}</span></td>
+            <td>${f.tipo}</td>
+            <td><code>${f.key}</code></td>
+            <td>${enabled ? '<span class="flag-on">✔ HABILITADA (Sí)</span>' : '<span class="flag-off">✖ DESHABILITADA (No)</span>'}</td>
+          </tr>
+        `;
+      }).join('');
+
+      // Cargar productos y clientes
+      const [prodRes, cliRes] = await Promise.all([
+        apiFetch('/api/productos'),
+        apiFetch('/api/clientes')
+      ]);
+      const prodData = await prodRes.json();
+      const cliData = await cliRes.json();
+
+      document.getElementById('productosContainer').innerHTML = `
+        <table>
+          <thead><tr><th>Producto</th><th>Precio</th><th>Stock</th></tr></thead>
+          <tbody>
+            ${prodData.productos.map(p => `<tr><td>${p.nombre}</td><td>$${p.precio}</td><td>${p.stock}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      `;
+
+      document.getElementById('clienteSelect').innerHTML = cliData.clientes
+        .map(c => `<option value="${c.id}">${c.nombre} (${c.ciudad})</option>`).join('');
+      document.getElementById('productoSelect').innerHTML = prodData.productos
+        .map(p => `<option value="${p.id}">${p.nombre} - $${p.precio}</option>`).join('');
+
+      // Cargar módulos opcionales según variabilidad
+      await loadReportes(config.features.reportesEstadisticos);
+      await loadDescuentos(config.features.gestionDescuentos);
+      await loadExportacion(config.features.exportacionReportes);
+    }
+
+    async function loadReportes(enabled) {
+      const badge = document.getElementById('flagReportes');
+      const box = document.getElementById('reportesContainer');
+      badge.className = enabled ? 'flag-on' : 'flag-off';
+      badge.textContent = enabled ? '● OPCIONAL (Habilitada)' : '● OPCIONAL (Deshabilitada)';
+
+      const res = await apiFetch('/api/reportes');
+      const data = await res.json();
+      if (!res.ok) {
+        box.innerHTML = `<div class="locked-box">🔒 <strong>Bloqueado por Feature Flag:</strong> ${data.message}</div>`;
+        return;
+      }
+      box.innerHTML = `
+        <div class="stat-row"><span>Transacciones registradas:</span><strong>${data.reporte.totalTransacciones}</strong></div>
+        <div class="stat-row"><span>Ingresos totales:</span><strong>$${data.reporte.totalIngresos}</strong></div>
+        <div class="stat-row"><span>Descuentos otorgados:</span><strong>$${data.reporte.totalDescuentos}</strong></div>
+        <div class="stat-row"><span>Ticket promedio:</span><strong>$${data.reporte.ticketPromedio}</strong></div>
+      `;
+    }
+
+    async function loadDescuentos(enabled) {
+      const badge = document.getElementById('flagDescuentos');
+      const box = document.getElementById('descuentosContainer');
+      badge.className = enabled ? 'flag-on' : 'flag-off';
+      badge.textContent = enabled ? '● OPCIONAL (Habilitada)' : '● OPCIONAL (Deshabilitada)';
+
+      const res = await apiFetch('/api/descuentos');
+      const data = await res.json();
+      if (!res.ok) {
+        box.innerHTML = `<div class="locked-box">🔒 <strong>Bloqueado por Feature Flag:</strong> ${data.message}</div>`;
+        return;
+      }
+      box.innerHTML = `
+        <table>
+          <thead><tr><th>Cupón</th><th>Descuento</th><th>Descripción</th></tr></thead>
+          <tbody>
+            ${data.cupones.map(c => `<tr><td><code>${c.codigo}</code></td><td>${c.porcentaje}%</td><td>${c.descripcion}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    async function loadExportacion(enabled) {
+      const badge = document.getElementById('flagExportar');
+      const box = document.getElementById('exportarContainer');
+      badge.className = enabled ? 'flag-on' : 'flag-off';
+      badge.textContent = enabled ? '● OPCIONAL (Habilitada)' : '● OPCIONAL (Deshabilitada)';
+
+      const res = await apiFetch('/api/exportar?formato=csv');
+      if (!res.ok) {
+        const err = await res.json();
+        box.innerHTML = `<div class="locked-box">🔒 <strong>Bloqueado por Feature Flag:</strong> ${err.message}</div>`;
+        return;
+      }
+      const csvText = await res.text();
+      box.innerHTML = `
+        <p style="font-size:0.85rem;color:var(--muted);">Vista previa de exportación CSV generada:</p>
+        <pre>${csvText}</pre>
+      `;
+    }
+
+    async function registrarVenta() {
+      const clienteId = document.getElementById('clienteSelect').value;
+      const productoId = document.getElementById('productoSelect').value;
+      const cantidad = document.getElementById('cantidadInput').value;
+      const codigoDescuento = document.getElementById('cuponInput').value.trim();
+
+      const res = await apiFetch('/api/ventas', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ clienteId, productoId, cantidad, codigoDescuento: codigoDescuento || undefined })
+      });
+      const data = await res.json();
+      const resultBox = document.getElementById('ventaResult');
+
+      if (!res.ok) {
+        resultBox.innerHTML = `<div class="locked-box">❌ ${data.message}</div>`;
+        return;
+      }
+      resultBox.innerHTML = `<div style="color:var(--success);padding:8px 0;">✔ Venta #${data.venta.id} registrada. Total: <strong>$${data.venta.total}</strong> (Descuento: $${data.venta.descuentoMonto})</div>`;
+      await loadDashboard();
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>
