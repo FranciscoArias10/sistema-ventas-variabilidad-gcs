@@ -1,0 +1,30 @@
+{
+  "name": "sistema-ventas-variabilidad",
+  "version": "1.0.0",
+  "description": "Sistema de Ventas con Gestión de la Variabilidad (Variantes Básica y Premium) - UNEMI GCS Componente Práctico 2",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "start:basica": "node src/server.js --variant=BASICA",
+    "start:premium": "node src/server.js --variant=PREMIUM",
+    "test": "jest --verbose --runInBand",
+    "validate:variants": "node scripts/validate-variants.js",
+    "build": "node scripts/build.js"
+  },
+  "keywords": [
+    "variabilidad",
+    "feature-flags",
+    "ci-cd",
+    "unemi",
+    "gestion-configuracion-software"
+  ],
+  "author": "Equipo GCS - UNEMI",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "supertest": "^7.0.0"
+  }
+}
